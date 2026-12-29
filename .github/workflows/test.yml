@@ -1,0 +1,16 @@
+name: InferFlow checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3.12 example.py
+      - run: python3.12 -m unittest -v
+      - run: cd failures && python3.12 -m unittest -v && python3.12 study.py > actual.json && diff -u result.json actual.json
+      - run: python3.12 fetch.py && python3.12 benchmark.py > actual.json && diff -u results.json actual.json
